@@ -1,0 +1,26 @@
+# Dataset mentah (tidak diunggah ke repositori publik)
+*.xlsx
+*.xls
+*.csv
+
+# Folder skill / konfigurasi agen lokal
+.agents/
+.taste-skill/
+
+# File editor, IDE, dan OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Cache & skrip sementara
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+node_modules/
+unslop/
+unslop-story/

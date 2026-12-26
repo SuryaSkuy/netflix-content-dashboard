@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dashboard visualisasi data interaktif katalog film dan serial TV Netflix (snapshot 2008–September 2021, 8.796 judul).">
+  <title>Arsip Katalog Netflix — Dashboard Visualisasi Data</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#ringkasan" class="skip-link">Lewati ke konten utama</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#ringkasan" class="brand" aria-label="Arsip Katalog Netflix, kembali ke atas">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Arsip Katalog Netflix</span>
+      </a>
+
+      <nav class="topnav" aria-label="Navigasi bagian">
+        <a href="#ringkasan" class="nav-link is-active">Ringkasan</a>
+        <a href="#tren" class="nav-link">Tren</a>
+        <a href="#distribusi" class="nav-link">Distribusi</a>
+        <a href="#katalog" class="nav-link">Katalog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. RINGKASAN -->
+    <section id="ringkasan" class="section section-hero">
+      <div class="container">
+        <div class="page-header">
+          <div class="page-heading">
+            <h1>Katalog film dan serial Netflix</h1>
+            <p class="page-subtitle">
+              Eksplorasi metadata <span id="hero-total-count" class="tabular">8.796</span> judul dari snapshot Kaggle
+              (masuk katalog <span class="tabular">2008–25 Sep 2021</span>).
+            </p>
+          </div>
+
+          <div class="global-filters" role="region" aria-label="Filter global dashboard">
+            <div class="filter-group">
+              <span class="filter-label" id="type-filter-label">Tipe tayangan</span>
+              <div class="segmented" role="group" aria-labelledby="type-filter-label">
+                <button type="button" class="seg-btn is-active" data-global-type="all" aria-pressed="true">Semua</button>
+                <button type="button" class="seg-btn" data-global-type="Movie" aria-pressed="false">Movie</button>
+                <button type="button" class="seg-btn" data-global-type="TV Show" aria-pressed="false">TV Show</button>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label" for="year-range-select">Rentang tahun masuk</label>
+              <select id="year-range-select" class="control-select">
+                <option value="all">Semua (2008–2021)</option>
+                <option value="2019-2021">2019–2021</option>
+                <option value="2016-2020">2016–2020 (penuh)</option>
+                <option value="2015-2021">2015–2021</option>
+                <option value="2008-2015">2008–2015</option>
+              </select>
+            </div>
+
+            <button type="button" id="reset-global-btn" class="btn-ghost" hidden>Reset filter</button>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="kpi-grid" aria-live="polite">
+          <article class="kpi-card">
+            <p class="kpi-label">Total judul</p>
+            <p class="kpi-value tabular" id="kpi-total">0</p>
+            <p class="kpi-meta" id="kpi-total-meta">Memuat ringkasan dataset</p>
+          </article>
+
+          <article class="kpi-card">
+            <p class="kpi-label">Jumlah Movie</p>
+            <p class="kpi-value tabular" id="kpi-movie">0</p>
+            <p class="kpi-meta" id="kpi-movie-meta">—</p>
+          </article>
+
+          <article class="kpi-card">
+            <p class="kpi-label">Jumlah TV Show</p>
+            <p class="kpi-value tabular" id="kpi-tv">0</p>
+            <p class="kpi-meta" id="kpi-tv-meta">—</p>
+          </article>
+
+          <article class="kpi-card">
+            <p class="kpi-label">Negara teratas</p>
+            <p class="kpi-value kpi-value-text" id="kpi-country">—</p>
+            <p class="kpi-meta" id="kpi-country-meta">—</p>
+          </article>
+        </div>
+
+        <!-- Active Cross-Filter Banner (muncul saat batang/irisan grafik diklik) -->
+        <div id="selection-banner" class="selection-banner" hidden aria-live="polite">
+          <div class="selection-info">
+            <p class="selection-title" id="selection-title">Kategori terpilih</p>
+            <p class="selection-detail" id="selection-detail">—</p>
+          </div>
+          <div class="selection-actions">
+            <a href="#katalog" class="btn-secondary btn-compact">Lihat di katalog</a>
+            <button type="button" id="clear-selection-btn" class="btn-ghost btn-compact">Hapus pilihan</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TREN -->
+    <section id="tren" class="section">
+      <div class="container">
+        <div class="panel panel-main">
+          <div class="panel-header">
+            <div>
+              <h2 id="trend-title">Tren penambahan judul per tahun</h2>
+              <p class="panel-subtitle" id="trend-subtitle">Perbandingan jumlah Movie dan TV Show berdasarkan tanggal masuk katalog</p>
+            </div>
+
+            <div class="panel-controls">
+              <div class="segmented" role="group" aria-label="Basis tahun grafik tren">
+                <button type="button" class="seg-btn is-active" data-trend-mode="year_added" aria-pressed="true">date_added</button>
+                <button type="button" class="seg-btn" data-trend-mode="release_year" aria-pressed="false">release_year</button>
+              </div>
+
+              <div class="segmented" id="release-window-toggle" role="group" aria-label="Rentang tampilan tahun rilis" hidden>
+                <button type="button" class="seg-btn is-active" data-release-window="focus" aria-pressed="true">2010–2021</button>
+                <button type="button" class="seg-btn" data-release-window="all" aria-pressed="false">Semua</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-legend-inline" aria-hidden="true">
+            <span class="legend-item"><span class="legend-swatch swatch-movie"></span>Movie</span>
+            <span class="legend-item"><span class="legend-swatch swatch-tv"></span>TV Show</span>
+          </div>
+
+          <div class="chart-stage chart-stage-line">
+            <canvas id="trendChart" role="img" aria-label="Grafik garis tren jumlah Movie dan TV Show per tahun"></canvas>
+          </div>
+
+          <div class="panel-footer-notes">
+            <p class="data-note" id="trend-note">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>Data <code class="inline-code">date_added</code> tahun 2021 belum penuh satu tahun (hanya mencakup Januari hingga 25 September 2021, sebanyak <span class="tabular" id="note-2021-count">1.498</span> judul).</span>
+            </p>
+
+            <div class="duration-strip" aria-label="Ringkasan durasi terpisah berdasarkan tipe">
+              <div class="duration-item">
+                <span class="duration-label">Durasi Movie (menit)</span>
+                <span class="duration-value tabular" id="stat-movie-duration">—</span>
+              </div>
+              <div class="duration-divider" aria-hidden="true"></div>
+              <div class="duration-item">
+                <span class="duration-label">Durasi TV Show (musim)</span>
+                <span class="duration-value tabular" id="stat-tv-duration">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DISTRIBUSI -->
+    <section id="distribusi" class="section">
+      <div class="container">
+        <div class="distribution-grid">
+          <!-- Bar Chart Horizontal (Primary left column) -->
+          <article class="panel panel-bar">
+            <div class="panel-header">
+              <div>
+                <h2 id="bar-title">Top 10 negara produsen</h2>
+                <p class="panel-subtitle" id="bar-subtitle">Dihitung per kemunculan setelah split koma. Klik batang untuk memfilter katalog</p>
+              </div>
+
+              <div class="segmented" role="group" aria-label="Kategori grafik batang">
+                <button type="button" class="seg-btn is-active" data-bar-mode="country" aria-pressed="true">Negara</button>
+                <button type="button" class="seg-btn" data-bar-mode="genre" aria-pressed="false">Genre</button>
+                <button type="button" class="seg-btn" data-bar-mode="rating" aria-pressed="false">Rating</button>
+              </div>
+            </div>
+
+            <div class="chart-stage chart-stage-bar">
+              <canvas id="barChart" role="img" aria-label="Grafik batang horizontal distribusi kategori"></canvas>
+            </div>
+
+            <p class="data-note data-note-muted" id="bar-note">—</p>
+          </article>
+
+          <!-- True Pie Chart (Secondary right column) -->
+          <article class="panel panel-pie">
+            <div class="panel-header panel-header-stack">
+              <div>
+                <h2 id="pie-title">Proporsi Movie vs TV Show</h2>
+                <p class="panel-subtitle" id="pie-subtitle">Klik irisan untuk melihat ringkasan dan memfilter katalog</p>
+              </div>
+
+              <div class="segmented" role="group" aria-label="Kategori diagram lingkaran">
+                <button type="button" class="seg-btn is-active" data-pie-mode="type" id="pie-btn-type" aria-pressed="true">Movie vs TV</button>
+                <button type="button" class="seg-btn" data-pie-mode="rating_group" id="pie-btn-rating" aria-pressed="false">Kelompok rating</button>
+              </div>
+            </div>
+
+            <div class="chart-stage chart-stage-pie">
+              <canvas id="pieChart" role="img" aria-label="Diagram lingkaran proporsi katalog"></canvas>
+            </div>
+
+            <ul class="pie-legend" id="pie-legend" aria-label="Keterangan irisan diagram lingkaran"></ul>
+
+            <p class="data-note data-note-muted" id="pie-note">—</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. KATALOG -->
+    <section id="katalog" class="section">
+      <div class="container">
+        <div class="panel">
+          <div class="panel-header catalog-header">
+            <div>
+              <h2>Katalog eksplorasi</h2>
+              <p class="panel-subtitle" id="catalog-count-text">Menampilkan 0 judul</p>
+            </div>
+
+            <div class="catalog-controls">
+              <div class="search-field">
+                <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                </svg>
+                <input type="search" id="catalog-search" class="control-input" placeholder="Cari judul atau negara" aria-label="Cari judul atau negara">
+              </div>
+
+              <select id="catalog-rating-filter" class="control-select" aria-label="Filter rating katalog">
+                <option value="all">Semua rating</option>
+              </select>
+
+              <select id="catalog-sort" class="control-select" aria-label="Urutkan katalog">
+                <option value="added_desc">Terbaru masuk</option>
+                <option value="added_asc">Terlama masuk</option>
+                <option value="release_desc">Rilis terbaru</option>
+                <option value="release_asc">Rilis terlama</option>
+                <option value="title_asc">Judul A–Z</option>
+                <option value="title_desc">Judul Z–A</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="catalog-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-title">Judul</th>
+                  <th scope="col" class="col-type">Tipe</th>
+                  <th scope="col" class="col-country">Negara utama</th>
+                  <th scope="col" class="col-rating">Rating</th>
+                  <th scope="col" class="col-num">Rilis</th>
+                  <th scope="col" class="col-num">Masuk</th>
+                  <th scope="col" class="col-num">Durasi</th>
+                </tr>
+              </thead>
+              <tbody id="catalog-tbody">
+                <tr>
+                  <td colspan="7" class="empty-cell">Memuat katalog…</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="pagination">
+            <p class="pagination-info tabular" id="pagination-info">Halaman 1 dari 1</p>
+            <div class="pagination-buttons">
+              <button type="button" id="page-prev" class="btn-secondary btn-compact" disabled>Sebelumnya</button>
+              <button type="button" id="page-next" class="btn-secondary btn-compact" disabled>Berikutnya</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-col">
+        <p class="footer-title">Catatan sumber dan keterbatasan data</p>
+        <p class="footer-text">
+          Sumber data: snapshot publik Kaggle
+          <a
+            href="https://www.kaggle.com/datasets/shivamb/netflix-shows"
+            target="_blank"
+            rel="noopener noreferrer"
+          ><em>Netflix Movies and TV Shows</em></a>
+          (<code class="inline-code">netflix_titles.xlsx</code>, sheet
+          <code class="inline-code">netflix_titles</code>,
+          <span class="tabular">8.796</span> baris unik berdasarkan
+          <code class="inline-code">show_id</code>, rentang
+          <code class="inline-code">date_added</code> 1 Januari 2008 – 25 September 2021).
+          Angka merepresentasikan metadata daftar tayangan dalam katalog, bukan jumlah penonton, jam tayang, atau pendapatan.
+        </p>
+        <p class="footer-text footer-meta" id="footer-cleaning-summary">
+          Pembersihan: 3 baris Louis C.K. dengan nilai durasi tertukar ke kolom rating telah dikembalikan; sel kosong dipertahankan dan hanya dikecualikan pada grafik yang membutuhkan kolom tersebut.
+        </p>
+      </div>
+
+      <div class="footer-col footer-author">
+        <p class="footer-title">Pembuat</p>
+        <p class="footer-text">Ja'far Suryadi — 2311102101</p>
+        <p class="footer-text footer-meta">HTML, CSS, JavaScript, Chart.js</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
