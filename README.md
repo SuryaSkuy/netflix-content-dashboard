@@ -72,7 +72,7 @@ Seluruh pembersihan dilakukan secara otomatis dengan Python (`openpyxl`) ke dala
 ## 4. Deployment Vercel & Screenshot
 
 - **Link Deployment Vercel:** `[Tambahkan URL Vercel setelah deploy, mis. https://arsip-katalog-netflix.vercel.app]`
-- **Pembuat:** `[Nama Mahasiswa — NIM]`
+- **Pembuat:** `Ja'far Suraydi — 2311102101`
 
 ### Pratinjau Tampilan
 
